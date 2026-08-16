@@ -1,7 +1,7 @@
 # DSH for WSL
 
 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Desktop 提供 WSL 工作区集成。在同一个 DSH 环境中注册本机与 WSL 工作区，文件树、编辑器和 Shell 始终指向同一份文件。
-
+![image.png](./images/img1.png)
 ## 功能
 
 - 点击 DSH 自带的“添加工作区”后，可选择本机文件夹或电脑中的 WSL 发行版。
@@ -13,7 +13,7 @@
 - 兼容旧版创建的 Windows 影子路径，历史工作区和会话无需删除或重新分组。
 - 点击 WSL 发行版后可从 `/` 浏览 Linux 目录，支持面包屑、上级目录和隐藏文件夹切换。
 - 提供 `wsl_list_distros`、`wsl_workspace` 和 `wsl_run` 模型工具。
-
+![image.png](./images/img3.png)
 ## 环境要求
 
 - Windows 10/11，并已启用 WSL 2。
