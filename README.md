@@ -8,7 +8,7 @@
 - WSL 工作区直接使用 `\\wsl.localhost\\<发行版>\\...`，支持 `/home` 等 Linux 原生目录。
 - 文件树、`@文件`、编辑工具读取真实 WSL 文件，不再使用空的 Windows 影子目录。
 - 前台 Shell 和 Minimal 持久 Bash 自动进入所选发行版及 Linux 工作目录。
-- 仅 WSL 工作区增加 `WSL-<发行版> ·` 标识，不修改本机工作区名称。
+- 仅 WSL 工作区增加 `WSL-<发行版> · /linux/path` 标识，不修改本机工作区名称；旧影子记录会追加 `· 旧路径`。
 - WSL UNC 写入使用兼容的原子替换方式，避开共享不支持的 Win32 ACL API。
 - 兼容旧版创建的 Windows 影子路径，历史工作区和会话无需删除或重新分组。
 - 点击 WSL 发行版后可从 `/` 浏览 Linux 目录，支持面包屑、上级目录和隐藏文件夹切换。
@@ -55,7 +55,7 @@ dsh plugin --profile desktop add "C:\path\to\dsh-wsl-idea"
 2. 选择“本机工作区”可打开 Windows 原生文件夹选择器。
 3. 点击一个 WSL 发行版，从 `/` 展开 Linux 目录；也可以在路径框直接输入 `/home/kali/project`。
 4. 进入目标文件夹后点击“选择当前文件夹”，工作区会加入 DSH 原生工作区列表。
-5. 在侧栏自由切换本机与带 `WSL-<发行版>` 标识的工作区。
+5. 在侧栏自由切换本机与带 `WSL-<发行版> · /路径` 标识的工作区。
 
 活动路径为 `\\wsl.localhost\\<发行版>\\...` 时，普通 Shell 和持久 Bash 都会通过 `wsl.exe --distribution ... --cd ...` 在 WSL 内执行。本机工作区仍使用 Windows Shell。
 
