@@ -1,3 +1,12 @@
+# The stock provider uses Windows ACL publication calls that WSL UNC shares do
+# not implement. Keep its policy behavior and swap only the filesystem backend.
+- id: fs-sandbox
+  disabled: !!js process.platform === 'win32'
+
 - insert:
+    - id: fs-wsl-sandbox
+      name: 'dsh-wsl-idea/fs-sandbox'
+      disabled: !!js process.platform !== 'win32'
+
     - id: tool-wsl-idea
       name: dsh-wsl-idea

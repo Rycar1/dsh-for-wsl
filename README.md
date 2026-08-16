@@ -1,22 +1,24 @@
 # DSH for WSL
 
-为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 提供 WSL 工作区集成的插件。它增加了 WSL 工作区选择、原生工作区注册、WSL 命令工具，以及 WSL 工作区下的命令路由。
+为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Desktop 提供 WSL 工作区集成。在同一个 DSH 环境中注册本机与 WSL 工作区，文件树、编辑器和 Shell 始终指向同一份文件。
 
 ## 功能
 
-- 检测电脑中已安装的 WSL 发行版和 WSL 版本。
-- 在“选择工作区”菜单中同时提供本机和 WSL 工作区。
-- 本机工作区继续使用 DSH 原生文件夹选择器。
-- WSL 工作区加入 DSH 原生工作区列表。
-- 侧栏使用 `本机 · project` 和 `WSL · Ubuntu · project` 清晰区分工作区。
-- WSL 工作区中的 Bash/Pwsh 命令自动转发给对应的 `wsl.exe` 发行版。
-- 提供列出发行版、创建工作区和执行命令的模型工具。
+- 点击 DSH 自带的“添加工作区”后，可选择本机文件夹或电脑中的 WSL 发行版。
+- WSL 工作区直接使用 `\\wsl.localhost\\<发行版>\\...`，支持 `/home` 等 Linux 原生目录。
+- 文件树、`@文件`、编辑工具读取真实 WSL 文件，不再使用空的 Windows 影子目录。
+- 前台 Shell 和 Minimal 持久 Bash 自动进入所选发行版及 Linux 工作目录。
+- 仅 WSL 工作区增加 `WSL · <发行版> ·` 标识，不修改本机工作区名称。
+- WSL UNC 写入使用兼容的原子替换方式，避开共享不支持的 Win32 ACL API。
+- 兼容旧版创建的 Windows 影子路径，历史工作区和会话无需删除或重新分组。
+- 提供 `wsl_list_distros`、`wsl_workspace` 和 `wsl_run` 模型工具。
 
 ## 环境要求
 
-- Windows 10/11，并已启用 WSL。
+- Windows 10/11，并已启用 WSL 2。
 - DeepSeek Harness `rc.6` 或更高版本。
-- 至少安装一个 WSL 发行版。
+- 至少安装一个普通 WSL 发行版。
+- WSL 工作区会话使用 `Full access`。Windows 的 Workspace Write ACL 沙箱不能约束 WSL 的 9P UNC 共享。
 
 检查 WSL 状态：
 
@@ -26,83 +28,77 @@ wsl.exe --list --verbose
 
 ## 安装
 
-`dsh plugin` 不是独立的 `install` 命令，而是把后续参数转交给 profile 目录中的 `pnpm`。正确格式是：
+从 GitHub 安装到 Desktop profile：
 
 ```powershell
-dsh plugin --profile <profile> add <package>
-```
-
-从 GitHub 安装到指定 profile：
-
-```powershell
-dsh plugin --profile web add git+ssh://git@github.com/Rycar1/dsh-for-wsl.git
+dsh plugin --profile desktop add git+ssh://git@github.com/Rycar1/dsh-for-wsl.git
 ```
 
 也可以使用 HTTPS：
 
 ```powershell
-dsh plugin --profile web add https://github.com/Rycar1/dsh-for-wsl.git
+dsh plugin --profile desktop add https://github.com/Rycar1/dsh-for-wsl.git
 ```
 
-从本地源码安装（使用绝对路径）：
+从本地源码安装时使用绝对路径：
 
 ```powershell
-dsh plugin --profile web add "C:\path\to\dsh-wsl-idea"
+dsh plugin --profile desktop add "C:\path\to\dsh-wsl-idea"
 ```
 
-安装后重启对应的 DSH profile。不要使用 `dsh plugin install .\dsh-wsl-idea`：DSH CLI 没有这个子命令，而且相对路径会基于 profile 目录解析。
+`dsh plugin install .\dsh-wsl-idea` 不是有效命令；`dsh plugin` 会把 `add` 等参数交给 profile 的包管理器。安装完成后重启 DSH Desktop。
 
 ## 使用
 
-1. 启动 DSH 并打开会话。
-2. 点击“选择工作区”。
-3. 选择“本机工作区 · 选择文件夹”，或选择检测到的 WSL 发行版。
-4. 输入 Linux 路径，例如 `/home/user/project` 或 `/mnt/c/Users/name/project`。
-5. 点击“连接 WSL 工作区”。
-6. 从侧栏在本机和 WSL 工作区之间切换。
+1. 点击 DSH 的“选择工作区”或侧栏中的“添加工作区”。
+2. 选择“本机工作区”可打开 Windows 原生文件夹选择器。
+3. 选择一个 WSL 发行版并输入 Linux 绝对路径，例如 `/home/kali/project`。
+4. 点击“连接”，工作区会加入 DSH 原生工作区列表。
+5. 在侧栏自由切换本机与带 `WSL ·` 标识的工作区。
 
-插件提供以下模型工具：
+活动路径为 `\\wsl.localhost\\<发行版>\\...` 时，普通 Shell 和持久 Bash 都会通过 `wsl.exe --distribution ... --cd ...` 在 WSL 内执行。本机工作区仍使用 Windows Shell。
 
-- `wsl_list_distros`：列出已安装的 WSL 发行版。
-- `wsl_workspace`：创建 WSL 目录，并可自动初始化 Git。
-- `wsl_run`：在指定 WSL 工作区中执行命令。
+## Minimal Windows 预设
 
-当活动工作区路径为 `\\wsl.localhost\\<发行版>\\...` 时，Shell 命令会自动转发到对应的 WSL 发行版。
+Minimal 预设会隔离自己的文件系统 provider。自定义 Windows Minimal 预设需要将：
 
-## 推荐路径
-
-为了兼容 DSH 的 Windows 文件面板，建议将项目放在 Windows 磁盘挂载目录：
-
-```text
-/mnt/c/Users/<name>/workspace/project
+```yaml
+- id: fs-local
+  name: '@deepseek-ai/dsh-fs-local'
 ```
 
-纯 Linux 路径（例如 `/home/user/project`）可以通过 WSL 工具运行，但 Windows 文件 API 可能无法读取其安全元数据，文件面板可能出现 `GetNamedSecurityInfoW failed`。
+替换为：
 
-## 隔离测试环境
-
-如果不想影响已有 DSH 配置，可以使用独立的 `DSH_HOME` 和 profile：
-
-```powershell
-$env:DSH_HOME = "$env:USERPROFILE\.dsh-wsl-idea-test"
-dsh --profile wsl-idea-test --port 43119
+```yaml
+- id: fs-wsl-local
+  name: 'dsh-wsl-idea/fs'
 ```
 
-这样插件状态、工作区记录和会话都会与 `desktop`、`web` profile 分开。
+标准、Code 等使用 Host 文件系统的预设会由插件自动切换到 `dsh-wsl-idea/fs-sandbox`。
+
+## 模型工具
+
+- `wsl_list_distros`：列出普通 WSL 发行版及运行状态，自动隐藏 `docker-desktop`。
+- `wsl_workspace`：创建 WSL 目录，并可初始化 Git。
+- `wsl_run`：在指定发行版和 Linux 目录中执行命令。
 
 ## 故障排查
 
 ### 没有显示 WSL 发行版
 
-运行 `wsl.exe --list --verbose`，确认 WSL 正常安装，然后重启 DSH。插件通过本机 WSL 可执行文件读取发行版列表。
+运行 `wsl.exe --list --verbose`，确认普通发行版能够启动，然后完全退出并重启 DSH Desktop。
 
-### 命令仍然在 Windows 中执行
+### 提示需要 Full access
 
-确认当前工作区名称以 `WSL ·` 开头，并且路径使用 `\\wsl.localhost`。本机工作区继续使用 Windows Shell 是正常行为。
+新建会话时将权限切换为 `Full access`。WSL 工作区不会在 Workspace Write 模式下绕过沙箱执行。
 
-### WSL home 目录无法浏览
+### 旧工作区文件树为空
 
-将项目放到 `/mnt/<盘符>/...` 路径以使用原生文件面板；纯 Linux `/home` 路径请使用 `wsl_run` 执行文件操作和构建命令。
+`0.1.x` 创建的是 `C:\Users\Public\dsh-wsl-workspaces` 影子路径。`0.2.1` 会把此路径透明映射到对应的 `\\wsl.localhost` 目录，不需要删除工作区或迁移历史会话。升级后请完全退出并重启 DSH Desktop。
+
+### DSH Better Sidebar
+
+Better Sidebar `0.12.2` 会绕过 DSH 文件系统服务直接读取工作区，因此旧影子路径下可能显示空目录。需要使用带 WSL 兼容补丁的 `0.12.2-wsl.1`：该版本会把文件树、编辑器、Git、`@文件` 和侧栏终端统一路由到对应发行版。本机 Desktop profile 已固定使用本地兼容包，插件重装后不会覆盖补丁。
 
 ## 许可证
 
