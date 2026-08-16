@@ -1,0 +1,3 @@
+- insert:
+    - id: tool-wsl-idea
+      name: dsh-wsl-idea
