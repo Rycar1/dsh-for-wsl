@@ -41,13 +41,14 @@ dsh plugin --profile desktop add git+ssh://git@github.com/Rycar1/dsh-for-wsl.git
 dsh plugin --profile desktop add https://github.com/Rycar1/dsh-for-wsl.git
 ```
 
-从本地源码安装时使用绝对路径：
+从本地源码安装时，默认克隆目录就是 `dsh-for-wsl`：
 
 ```powershell
-dsh plugin --profile desktop add "C:\path\to\dsh-wsl-idea"
+git clone git@github.com:Rycar1/dsh-for-wsl.git
+dsh plugin --profile desktop add ".\dsh-for-wsl"
 ```
 
-`dsh plugin install .\dsh-wsl-idea` 不是有效命令；`dsh plugin` 会把 `add` 等参数交给 profile 的包管理器。安装完成后重启 DSH Desktop。
+`dsh plugin install .\dsh-for-wsl` 不是添加本地插件的命令；`install` 只会安装 profile 中已有的依赖。添加目录必须使用上面的 `add`。如果 PowerShell 当前已经位于仓库目录内，也可以执行 `dsh plugin --profile desktop add .`。安装完成后重启 DSH Desktop。
 
 ## 使用
 
